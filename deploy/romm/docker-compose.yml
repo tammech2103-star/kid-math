@@ -1,0 +1,66 @@
+services:
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    environment:
+      ROMM_DOMAIN: ${ROMM_DOMAIN:?Set ROMM_DOMAIN in .env}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - romm
+
+  romm:
+    image: rommapp/romm:latest
+    restart: unless-stopped
+    environment:
+      DB_HOST: romm-db
+      DB_PORT: 3306
+      DB_NAME: ${MARIADB_DATABASE:-romm}
+      DB_USER: ${MARIADB_USER:-romm-user}
+      DB_PASSWD: ${MARIADB_PASSWORD:?Set MARIADB_PASSWORD in .env}
+      ROMM_AUTH_SECRET_KEY: ${ROMM_AUTH_SECRET_KEY:?Set ROMM_AUTH_SECRET_KEY in .env}
+      ROMM_BASE_URL: https://${ROMM_DOMAIN:?Set ROMM_DOMAIN in .env}
+      ROMM_CORS_ALLOWED_ORIGINS: ${ROMM_CORS_ALLOWED_ORIGINS:?Set ROMM_CORS_ALLOWED_ORIGINS in .env}
+      ROMM_SESSION_SECURE_COOKIE: "true"
+      TZ: ${TZ:-Asia/Ho_Chi_Minh}
+    volumes:
+      - ./data/library:/romm/library
+      - ./data/assets:/romm/assets
+      - ./data/config:/romm/config
+      - romm_resources:/romm/resources
+      - romm_redis_data:/redis-data
+    expose:
+      - "8080"
+    depends_on:
+      romm-db:
+        condition: service_healthy
+
+  romm-db:
+    image: mariadb:11.4
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD:?Set MARIADB_ROOT_PASSWORD in .env}
+      MARIADB_DATABASE: ${MARIADB_DATABASE:-romm}
+      MARIADB_USER: ${MARIADB_USER:-romm-user}
+      MARIADB_PASSWORD: ${MARIADB_PASSWORD:?Set MARIADB_PASSWORD in .env}
+    volumes:
+      - ./data/mysql:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      start_period: 30s
+      start_interval: 10s
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  caddy_data:
+  caddy_config:
+  romm_resources:
+  romm_redis_data:

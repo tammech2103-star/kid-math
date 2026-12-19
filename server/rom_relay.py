@@ -13,6 +13,7 @@ Environment:
     ROM_RELAY_PORT=8790
     ROM_RELAY_TTL_SECONDS=900
     ROM_RELAY_MAX_BYTES=157286400
+    ROM_RELAY_MAX_BIOS_BYTES=33554432
 """
 from __future__ import annotations
 
@@ -28,6 +29,7 @@ HOST = os.environ.get("ROM_RELAY_HOST", "0.0.0.0")
 PORT = int(os.environ.get("ROM_RELAY_PORT") or os.environ.get("PORT") or "8790")
 TTL = int(os.environ.get("ROM_RELAY_TTL_SECONDS", "900"))
 MAX_BYTES = int(os.environ.get("ROM_RELAY_MAX_BYTES", str(150 * 1024 * 1024)))
+MAX_BIOS_BYTES = int(os.environ.get("ROM_RELAY_MAX_BIOS_BYTES", str(32 * 1024 * 1024)))
 
 STORE = {}
 LOCK = threading.Lock()
@@ -73,7 +75,8 @@ class Handler(BaseHTTPRequestHandler):
 
         code = parts[2]
         length = int(self.headers.get("Content-Length", "0"))
-        if length <= 0 or length > MAX_BYTES * 4 // 3 + 1024:
+        max_payload = (MAX_BYTES + MAX_BIOS_BYTES) * 4 // 3 + 2048
+        if length <= 0 or length > max_payload:
             self._json(413, {"error": "payload too large"})
             return
 
@@ -99,9 +102,24 @@ class Handler(BaseHTTPRequestHandler):
             self._json(413, {"error": "ROM too large"})
             return
 
+        bios_b64 = body.get("biosBase64") or ""
+        if not isinstance(bios_b64, str):
+            self._json(400, {"error": "biosBase64 must be a string"})
+            return
+        if bios_b64:
+            try:
+                bios_bytes = base64.b64decode(bios_b64, validate=True)
+            except Exception:
+                self._json(400, {"error": "invalid biosBase64"})
+                return
+            if len(bios_bytes) > MAX_BIOS_BYTES:
+                self._json(413, {"error": "BIOS too large"})
+                return
+
         password = self.headers.get("X-Room-Password", "")
         entry = {
             "romBase64": rom_b64,
+            "biosBase64": bios_b64,
             "fileName": str(body.get("fileName") or "rom.bin"),
             "core": body.get("core"),
             "gameId": body.get("gameId"),
@@ -137,6 +155,7 @@ class Handler(BaseHTTPRequestHandler):
 
         self._json(200, {
             "romBase64": entry["romBase64"],
+            "biosBase64": entry.get("biosBase64", ""),
             "fileName": entry["fileName"],
             "core": entry["core"],
             "gameId": entry["gameId"],
@@ -155,4 +174,3 @@ if __name__ == "__main__":
         pass
     finally:
         httpd.server_close()
-PY

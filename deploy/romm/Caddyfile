@@ -1,0 +1,4 @@
+{$ROMM_DOMAIN} {
+  encode zstd gzip
+  reverse_proxy romm:8080
+}

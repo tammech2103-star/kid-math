@@ -72,6 +72,16 @@ KM.App = (function () {
   var netplayHostStatusEl = null;
   var gamepadButtonStates = {};
   var currentRomObjectUrl = null;
+  var currentBiosObjectUrl = null;
+  var selectedBiosFile = null;
+  var selectedRommRom = null;
+  var rommRoms = [];
+  var rommPlatforms = [];
+  var rommCoverUrls = [];
+  var rommFilter = 'all';
+  var rommSearchText = '';
+  var rommConnectionStatusEl = null;
+  var rommLibraryStatusEl = null;
 
   function isNetplayActive() {
     return netplayMode !== 'single' && window.EJS_emulator && window.EJS_emulator.isNetplay;
@@ -206,7 +216,7 @@ KM.App = (function () {
   }
 
   // Init EmulatorJS
-  function initEmulator(romFile, core) {
+  function initEmulator(romFile, core, biosFile) {
     disableWakeLock();
     var container = document.getElementById('emulator-container');
     container.innerHTML = '';
@@ -222,6 +232,7 @@ KM.App = (function () {
     window.EJS_fullscreenOnLoaded = false;
     window.EJS_volume = 0.5;
     window.EJS_touch = false;
+    window.EJS_biosUrl = '';
     window.EJS_netplayServer = netplayServerUrl;
     window.EJS_netplayICEServers = [
       { urls: 'stun:stun.l.google.com:19302' },
@@ -263,6 +274,12 @@ KM.App = (function () {
     };
 
     if (currentRomObjectUrl) URL.revokeObjectURL(currentRomObjectUrl);
+    if (currentBiosObjectUrl) URL.revokeObjectURL(currentBiosObjectUrl);
+    currentBiosObjectUrl = null;
+    if (biosFile && URL && typeof URL.createObjectURL === 'function') {
+      currentBiosObjectUrl = URL.createObjectURL(biosFile);
+      window.EJS_biosUrl = currentBiosObjectUrl;
+    }
     if (URL && typeof URL.createObjectURL === 'function') {
       currentRomObjectUrl = URL.createObjectURL(romFile);
       window.EJS_gameUrl = currentRomObjectUrl;
@@ -317,12 +334,41 @@ KM.App = (function () {
     activeQuestion = question;
     questionLocked = false;
 
-    document.getElementById('question-text').textContent = question.text;
+    var questionText = document.getElementById('question-text');
+    if (questionText) questionText.textContent = question.text || '';
+
+    var questionSay = document.getElementById('question-say');
+    if (questionSay) {
+      var say = question.say && question.say !== question.text ? question.say : '';
+      questionSay.textContent = say;
+      questionSay.style.display = say ? 'block' : 'none';
+    }
+
+    var questionMeta = document.getElementById('question-meta');
+    if (questionMeta) {
+      questionMeta.textContent = 'Level ' + currentLevel + ' · Câu ' + (currentQuestionIndex + 1);
+    }
+
+    var equationEl = document.getElementById('question-equation');
+    if (equationEl) {
+      equationEl.innerHTML = '';
+      if (question.equation && KM.Visuals && KM.Visuals.renderEquation) {
+        var equationNode = KM.Visuals.renderEquation(question.equation);
+        if (equationNode) equationEl.appendChild(equationNode);
+      }
+      equationEl.style.display = equationEl.firstChild ? 'flex' : 'none';
+    }
 
     var visualEl = document.getElementById('question-visual');
     if (visualEl) {
       visualEl.innerHTML = '';
-      if (question.visual && question.visual.groups) {
+      if (question.visual && KM.Visuals && KM.Visuals.render) {
+        var visualNode = KM.Visuals.render(question.visual);
+        if (visualNode) {
+          visualEl.appendChild(visualNode);
+          if (question.visual.alt) visualEl.setAttribute('aria-label', question.visual.alt);
+        }
+      } else if (question.visual && question.visual.groups) {
         question.visual.groups.forEach(function (group) {
           var g = group.count || 0;
           var glyph = group.glyph || '🍎';
@@ -341,13 +387,27 @@ KM.App = (function () {
 
     var choicesEl = document.getElementById('question-choices');
     choicesEl.innerHTML = '';
-    question.choices.forEach(function (choice) {
+    (question.choices || []).forEach(function (choice, index) {
       var btn = el('button', {
         class: 'question-choice',
-        text: choice.label != null ? choice.label : String(choice.value),
+        type: 'button',
+        'aria-label': choice.aria || choice.label || String(choice.value),
         on: { click: function () { answerQuestion(choice.value, question); } }
       });
       btn.dataset.value = String(choice.value);
+      btn.dataset.index = String(index + 1);
+      if (question.choiceRender === 'shape' && choice.shape && KM.Visuals && KM.Visuals.shapeSvg) {
+        btn.appendChild(KM.Visuals.shapeSvg(choice.shape, { size: 96, label: choice.aria || choice.label }));
+      } else if (choice.glyph) {
+        btn.appendChild(el('span', { class: 'question-choice-glyph', text: choice.glyph, 'aria-hidden': 'true' }));
+      } else if (choice.icon) {
+        btn.appendChild(el('span', { class: 'question-choice-icon', text: choice.icon, 'aria-hidden': 'true' }));
+      }
+      if (choice.label != null) {
+        btn.appendChild(el('span', { class: 'question-choice-label', text: String(choice.label) }));
+      } else if (!choice.shape && !choice.glyph && !choice.icon) {
+        btn.appendChild(el('span', { class: 'question-choice-label', text: String(choice.value) }));
+      }
       choicesEl.appendChild(btn);
     });
 
@@ -523,62 +583,341 @@ KM.App = (function () {
   var selectedRomFile = null;
   var selectedConsoleCore = null;
 
-  function setupRomPicker() {
-    var input = document.getElementById('rom-input');
-    if (!input) return;
-    input.addEventListener('change', function (e) {
-      unlockAudio();
-      var file = e.target.files[0];
-      if (!file) return;
-      selectedRomFile = file;
-      selectedConsoleCore = detectConsole(file);
-      if (!selectedConsoleCore) {
-        showConsolePicker(file);
-        setNetplayStatus('Khong nhan dien duoc console. Hay chon thu cong.');
-      } else {
-        setNetplayStatus('Da chon: ' + file.name);
-      }
-    }, false);
-  }
-
   function getSelectedRom() {
-    var input = document.getElementById('rom-input');
-    if (selectedRomFile) return selectedRomFile;
-    if (input && input.files && input.files[0]) {
-      selectedRomFile = input.files[0];
-      selectedConsoleCore = selectedConsoleCore || detectConsole(selectedRomFile);
-      return selectedRomFile;
-    }
-    return null;
+    return selectedRomFile;
   }
 
   function getSelectedCore(file) {
     if (selectedConsoleCore) return selectedConsoleCore;
-    var select = document.getElementById('console-select');
-    if (select && select.value) return select.value;
     return detectConsole(file);
   }
 
-  function showConsolePicker(file) {
-    var picker = document.getElementById('console-picker');
-    if (picker) picker.style.display = 'flex';
-    var select = document.getElementById('console-select');
-    if (select && select.options.length === 0) {
-      var cores = ['nes', 'snes9x', 'gambatte', 'mgba', 'genesis_plus_gx', 'mupen64plus_next', 'pcsx_rearmed', 'desmume', 'mednafen_pce_fast', 'stella', 'prosystem', 'bluemsx', 'freeintv', 'virtualjaguar', 'handy', 'picodrive'];
-      cores.forEach(function (c) {
-        var opt = document.createElement('option');
-        opt.value = c;
-        opt.textContent = c;
-        select.appendChild(opt);
-      });
-    }
+  function setRomMStatus(text, isError) {
+    if (!rommConnectionStatusEl) return;
+    rommConnectionStatusEl.textContent = text || '';
+    rommConnectionStatusEl.classList.toggle('is-error', !!isError);
   }
 
-  function loadRom(file, core) {
+  function setRomMLibraryStatus(text, isError) {
+    if (!rommLibraryStatusEl) return;
+    rommLibraryStatusEl.textContent = text || '';
+    rommLibraryStatusEl.classList.toggle('is-error', !!isError);
+  }
+
+  function setRomMConnected(connected) {
+    var loginPanel = document.getElementById('romm-login-panel');
+    var libraryPanel = document.getElementById('romm-library-panel');
+    if (loginPanel) loginPanel.style.display = connected ? 'none' : 'grid';
+    if (libraryPanel) libraryPanel.style.display = connected ? 'flex' : 'none';
+  }
+
+  function releaseRomMCovers() {
+    rommCoverUrls.forEach(function (url) {
+      try { URL.revokeObjectURL(url); } catch (e) { /* ignore */ }
+    });
+    rommCoverUrls = [];
+  }
+
+  function rommSlug(rom) {
+    return String((rom && (rom.platform_fs_slug || rom.platform_slug)) || '')
+      .toLowerCase().replace(/_/g, '-').trim();
+  }
+
+  function isRomMPlayStation2(rom) {
+    var slug = rommSlug(rom);
+    var display = String((rom && (rom.platform_display_name || rom.platform_name)) || '').toLowerCase();
+    return slug === 'ps2' || slug === 'playstation-2' || slug === 'playstation2' ||
+      display.indexOf('playstation 2') !== -1 || display.indexOf('playstation2') !== -1;
+  }
+
+  function isRomMPlayStation1(rom) {
+    var slug = rommSlug(rom);
+    var display = String((rom && (rom.platform_display_name || rom.platform_name)) || '').toLowerCase();
+    return slug === 'psx' || slug === 'ps' || slug === 'playstation' ||
+      slug === 'playstation-1' || display === 'playstation' ||
+      display.indexOf('playstation 1') !== -1;
+  }
+
+  function rommCore(rom) {
+    if (isRomMPlayStation2(rom)) return null;
+    var slug = rommSlug(rom);
+    var platformCores = {
+      'psx': 'pcsx_rearmed',
+      'ps': 'pcsx_rearmed',
+      'playstation': 'pcsx_rearmed',
+      'playstation-1': 'pcsx_rearmed',
+      'nes': 'nes',
+      'famicom': 'nes',
+      'fds': 'nes',
+      'snes': 'snes9x',
+      'sfc': 'snes9x',
+      'super-nintendo': 'snes9x',
+      'gb': 'gambatte',
+      'gbc': 'gambatte',
+      'gba': 'mgba',
+      'megadrive': 'genesis_plus_gx',
+      'genesis': 'genesis_plus_gx',
+      'n64': 'mupen64plus_next',
+      'nds': 'desmume',
+      'pce': 'mednafen_pce_fast',
+      'pcengine': 'mednafen_pce_fast',
+      'atari2600': 'stella',
+      'atari7800': 'prosystem',
+      'msx': 'bluemsx',
+      'intellivision': 'freeintv',
+      'jaguar': 'virtualjaguar',
+      'lynx': 'handy',
+      'sega32x': 'picodrive'
+    };
+    if (platformCores[slug]) return platformCores[slug];
+    var fileName = rom && rom.fs_name;
+    if (!fileName && rom) {
+      fileName = (rom.fs_name_no_ext || '') +
+        (rom.fs_extension ? '.' + String(rom.fs_extension).replace(/^\./, '') : '');
+    }
+    return fileName ? detectConsole({ name: fileName }) : null;
+  }
+
+  function rommPlatformLabel(rom) {
+    return String((rom && (rom.platform_display_name || rom.platform_custom_name || rom.platform_name)) ||
+      (rom && rom.platform_fs_slug) || 'Không rõ hệ máy');
+  }
+
+  function formatRomSize(size) {
+    var bytes = Number(size) || 0;
+    if (bytes < 1024) return bytes + ' B';
+    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(0) + ' KB';
+    if (bytes < 1024 * 1024 * 1024) return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+    return (bytes / (1024 * 1024 * 1024)).toFixed(2) + ' GB';
+  }
+
+  function romMatchesFilter(rom) {
+    if (rommFilter === 'ps1' && !isRomMPlayStation1(rom)) return false;
+    if (rommFilter === 'ps2' && !isRomMPlayStation2(rom)) return false;
+    if (rommFilter === 'other' && (isRomMPlayStation1(rom) || isRomMPlayStation2(rom))) return false;
+    if (!rommSearchText) return true;
+    var haystack = [
+      rom.name, rom.fs_name_no_ext, rom.fs_name, rom.platform_display_name,
+      rom.platform_custom_name, rom.platform_fs_slug
+    ].join(' ').toLowerCase();
+    return haystack.indexOf(rommSearchText) !== -1;
+  }
+
+  function launchRomMGame(rom, online) {
+    if (isRomMPlayStation2(rom)) {
+      setRomMLibraryStatus('Game PS2 đã được RomM quản lý/lưu trên server, nhưng EmulatorJS trên trình duyệt không có core PS2. Mở RomM để tải game và chạy bằng emulator PS2 native.', true);
+      return;
+    }
+
+    var core = rommCore(rom);
+    if (!core) {
+      setRomMLibraryStatus('Hệ máy này chưa được hỗ trợ để chơi trong browser. Bạn vẫn có thể quản lý/tải file trong RomM.', true);
+      return;
+    }
+    if (rom && (rom.has_multiple_files || rom.has_nested_single_file)) {
+      setRomMLibraryStatus('Game gồm nhiều file/đĩa. Hãy dùng RomM để chuyển thành CHD hoặc mở bằng player RomM; Kid Math hiện hỗ trợ game một file.', true);
+      return;
+    }
+
+    setRomMLibraryStatus('Đang tải ' + (rom.name || rom.fs_name_no_ext || 'game') + ' từ RomM…');
+    var romRequest = KM.RomM.downloadRom(rom);
+    var biosRequest = isRomMPlayStation1(rom)
+      ? KM.RomM.getFirmware(rom.platform_id).catch(function () { return null; })
+      : Promise.resolve(null);
+
+    Promise.all([romRequest, biosRequest]).then(function (results) {
+      selectedRomFile = results[0];
+      selectedBiosFile = results[1];
+      selectedRommRom = rom;
+      selectedConsoleCore = core;
+      setRomMLibraryStatus('Đã chọn: ' + (rom.name || rom.fs_name_no_ext || selectedRomFile.name) +
+        (selectedBiosFile ? ' · đã nhận BIOS từ RomM' : (isRomMPlayStation1(rom) ? ' · không tìm thấy BIOS, sẽ thử khởi chạy core' : '')));
+      if (online) autoConnectOnline();
+      else playSingle();
+    }).catch(function (error) {
+      setRomMLibraryStatus(error.message || 'Không tải được game từ RomM.', true);
+    });
+  }
+
+  function renderRomMCard(rom) {
+    var title = rom.name || rom.fs_name_no_ext || rom.fs_name || 'Game không tên';
+    var core = rommCore(rom);
+    var isPs2 = isRomMPlayStation2(rom);
+    var card = el('article', { class: 'romm-game-card' });
+    var cover = el('div', { class: 'romm-game-cover', 'aria-hidden': 'true' });
+    cover.appendChild(el('span', { text: isPs2 ? 'PS2' : (isRomMPlayStation1(rom) ? 'PS1' : '🎮') }));
+    var coverPath = rom.path_cover_small || rom.path_cover_large;
+    if (coverPath) {
+      KM.RomM.getCover(coverPath).then(function (blob) {
+        if (!blob || !card.isConnected) return;
+        var imageUrl = URL.createObjectURL(blob);
+        rommCoverUrls.push(imageUrl);
+        var image = el('img', { src: imageUrl, alt: '', loading: 'lazy' });
+        cover.innerHTML = '';
+        cover.appendChild(image);
+      }).catch(function () { /* placeholder remains visible */ });
+    }
+
+    var info = el('div', { class: 'romm-game-info' }, [
+      el('h3', { text: title }),
+      el('p', { class: 'romm-game-platform', text: rommPlatformLabel(rom) }),
+      el('p', { class: 'romm-game-size', text: formatRomSize(rom.fs_size_bytes) })
+    ]);
+    var actions = el('div', { class: 'romm-game-actions' });
+
+    if (core && !isPs2 && !rom.has_multiple_files && !rom.has_nested_single_file) {
+      actions.appendChild(el('button', {
+        class: 'btn btn-primary',
+        type: 'button',
+        text: 'Chơi',
+        on: { click: function () { launchRomMGame(rom, false); } }
+      }));
+      actions.appendChild(el('button', {
+        class: 'btn btn-ghost',
+        type: 'button',
+        text: 'Chơi online',
+        on: { click: function () { launchRomMGame(rom, true); } }
+      }));
+    } else {
+      var explanation = isPs2
+        ? 'Lưu được trong RomM · cần emulator PS2 native'
+        : 'Chưa hỗ trợ trong player Kid Math';
+      actions.appendChild(el('p', { class: 'romm-game-note', text: explanation }));
+      actions.appendChild(el('button', {
+        class: 'btn btn-ghost',
+        type: 'button',
+        text: 'Mở RomM',
+        on: { click: function () {
+          window.open(KM.RomM.getBaseUrl(), '_blank', 'noopener');
+        } }
+      }));
+    }
+
+    card.appendChild(cover);
+    card.appendChild(info);
+    card.appendChild(actions);
+    return card;
+  }
+
+  function renderRomMLibrary() {
+    var grid = document.getElementById('romm-game-grid');
+    if (!grid) return;
+    releaseRomMCovers();
+    grid.innerHTML = '';
+    var visible = rommRoms.filter(romMatchesFilter);
+    if (!visible.length) {
+      grid.appendChild(el('div', { class: 'romm-empty-state', text: 'Không tìm thấy game. Hãy thử đổi bộ lọc hoặc tải ROM lên RomM.' }));
+      return;
+    }
+    visible.forEach(function (rom) { grid.appendChild(renderRomMCard(rom)); });
+  }
+
+  function refreshRomMLibrary() {
+    if (!KM.RomM || !KM.RomM.isConnected()) return;
+    setRomMLibraryStatus('Đang đồng bộ thư viện RomM…');
+    var libraryRequest = KM.RomM.getLibrary();
+    var platformRequest = KM.RomM.getPlatforms().catch(function () { return []; });
+    Promise.all([libraryRequest, platformRequest]).then(function (results) {
+      rommRoms = results[0] || [];
+      rommPlatforms = results[1] || [];
+      setRomMConnected(true);
+      setRomMLibraryStatus(rommRoms.length + ' game trong thư viện RomM.');
+      renderRomMLibrary();
+      var link = document.getElementById('romm-open-server');
+      if (link) link.href = KM.RomM.getBaseUrl();
+    }).catch(function (error) {
+      setRomMLibraryStatus(error.message || 'Không tải được thư viện RomM.', true);
+      if (/401|403|hết hạn|đăng nhập/i.test(String(error.message || ''))) {
+        setRomMConnected(false);
+      }
+    });
+  }
+
+  function setupRomMControls() {
+    var urlInput = document.getElementById('romm-url');
+    var savedUrl = KM.RomM.getBaseUrl();
+    if (urlInput && savedUrl) urlInput.value = savedUrl;
+
+    var form = document.getElementById('romm-connect-form');
+    if (form) {
+      form.addEventListener('submit', function (event) {
+        event.preventDefault();
+        var submit = form.querySelector('[type="submit"]');
+        if (submit) submit.disabled = true;
+        setRomMStatus('Đang đăng nhập RomM…');
+        KM.RomM.login(
+          urlInput ? urlInput.value : '',
+          document.getElementById('romm-username').value,
+          document.getElementById('romm-password').value
+        ).then(function () {
+          document.getElementById('romm-password').value = '';
+          setRomMStatus('');
+          setRomMConnected(true);
+          refreshRomMLibrary();
+        }).catch(function (error) {
+          var message = error.message || 'Không đăng nhập được RomM.';
+          if (/failed to fetch|networkerror|load failed/i.test(message)) {
+            message += ' Kiểm tra HTTPS và ROMM_CORS_ALLOWED_ORIGINS trên RomM.';
+          }
+          setRomMStatus(message, true);
+        }).then(function () {
+          if (submit) submit.disabled = false;
+        });
+      });
+    }
+
+    var search = document.getElementById('romm-search');
+    if (search) {
+      search.addEventListener('input', function () {
+        rommSearchText = String(search.value || '').trim().toLowerCase();
+        renderRomMLibrary();
+      });
+    }
+
+    var filter = document.getElementById('romm-filter');
+    if (filter) {
+      filter.addEventListener('change', function () {
+        rommFilter = filter.value || 'all';
+        renderRomMLibrary();
+      });
+    }
+
+    var refresh = document.getElementById('romm-refresh');
+    if (refresh) refresh.addEventListener('click', refreshRomMLibrary);
+
+    var logout = document.getElementById('romm-logout');
+    if (logout) {
+      logout.addEventListener('click', function () {
+        KM.RomM.logout();
+        releaseRomMCovers();
+        rommRoms = [];
+        selectedRomFile = null;
+        selectedBiosFile = null;
+        selectedRommRom = null;
+        setRomMConnected(false);
+        setRomMStatus('Đã đăng xuất. Token chỉ được giữ trong phiên trình duyệt.');
+        setRomMLibraryStatus('');
+      });
+    }
+
+    var onlineJoin = document.getElementById('romm-online-join');
+    if (onlineJoin) onlineJoin.addEventListener('click', autoConnectOnline);
+
+    KM.RomM.restore().then(function (connected) {
+      if (!connected) {
+        setRomMConnected(false);
+        return;
+      }
+      setRomMConnected(true);
+      refreshRomMLibrary();
+    });
+  }
+
+  function loadRom(file, core, biosFile) {
     document.getElementById('rom-picker').style.display = 'none';
     document.getElementById('game-screen').style.display = 'flex';
     document.getElementById('game-screen').classList.add('active');
-    initEmulator(file, core);
+    initEmulator(file, core, biosFile || selectedBiosFile);
     if (isMobile) {
       requestFullscreen();
       lockOrientation();
@@ -696,10 +1035,10 @@ KM.App = (function () {
         var modal = document.getElementById('question-modal');
         if (modal) modal.style.display = 'flex';
         wrongCount = 0;
-        renderQuestion(m.question, '');
         netplayDeadline = m.deadline || (Date.now() + 300000);
         currentLevel = m.level || currentLevel;
         updateLevelDisplay();
+        renderQuestion(m.question, '');
         startNetplayGuestTimer();
       } else if (m.type === 'correct') {
         netplayGuestAnswerLocked = false;
@@ -806,15 +1145,29 @@ KM.App = (function () {
     else np.startSocketIO(start);
   }
 
-  function uploadRomToRelay(file, cb) {
-    if (!netplayRelayUrl) { cb(); return; }
+  function readBlobBase64(blob, cb) {
+    if (!blob) { cb(''); return; }
     var reader = new FileReader();
-    reader.onload = function (e) {
-      var base64 = String(e.target.result).split(',')[1] || '';
+    reader.onload = function (e) { cb(String(e.target.result).split(',')[1] || ''); };
+    reader.onerror = function () { cb(''); };
+    reader.readAsDataURL(blob);
+  }
+
+  function uploadRomToRelay(file, biosFile, cb) {
+    if (!netplayRelayUrl) { cb(); return; }
+    readBlobBase64(file, function (base64) {
+      if (!base64) { cb(); return; }
+      readBlobBase64(biosFile, function (biosBase64) {
       fetch(netplayRelayUrl + '/api/rom/' + encodeURIComponent(netplayRoomCode), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'X-Room-Password': netplayPassword },
-        body: JSON.stringify({ romBase64: base64, fileName: file.name, core: detectConsole(file), gameId: netplayGameId })
+        body: JSON.stringify({
+          romBase64: base64,
+          biosBase64: biosBase64,
+          fileName: file.name,
+          core: selectedConsoleCore || detectConsole(file),
+          gameId: netplayGameId
+        })
       }).then(function (res) {
         if (!res.ok) throw new Error('HTTP ' + res.status);
         return res.json();
@@ -822,9 +1175,8 @@ KM.App = (function () {
         setNetplayStatus('Khong upload duoc ROM: ' + err.message);
         cb();
       });
-    };
-    reader.onerror = function () { cb(); };
-    reader.readAsDataURL(file);
+      });
+    });
   }
 
   function downloadRomFromRelay(cb) {
@@ -839,7 +1191,14 @@ KM.App = (function () {
         var bytes = new Uint8Array(binary.length);
         for (var i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
         var file = new File([bytes], data.fileName || 'rom.bin', { type: 'application/octet-stream' });
-        cb(file, data.core || detectConsole(file), data.gameId || netplayGameId);
+        var biosFile = null;
+        if (data.biosBase64) {
+          var biosBinary = atob(data.biosBase64);
+          var biosBytes = new Uint8Array(biosBinary.length);
+          for (var b = 0; b < biosBinary.length; b++) biosBytes[b] = biosBinary.charCodeAt(b);
+          biosFile = new File([biosBytes], 'romm-bios.bin', { type: 'application/octet-stream' });
+        }
+        cb(file, data.core || detectConsole(file), data.gameId || netplayGameId, biosFile);
       })
       .catch(function (err) {
         setNetplayStatus('Khong tai duoc ROM: ' + err.message);
@@ -888,8 +1247,8 @@ KM.App = (function () {
     netplayPassword = '';
     netplayMode = 'host';
     netplayGameId = NETPLAY_AUTO_GAME_ID;
-    uploadRomToRelay(file, function () {
-      loadRom(file, core);
+    uploadRomToRelay(file, selectedBiosFile, function () {
+      loadRom(file, core, selectedBiosFile);
     });
   }
 
@@ -899,7 +1258,7 @@ KM.App = (function () {
     netplayMode = 'guest';
     netplayGameId = NETPLAY_AUTO_GAME_ID;
     if (netplayRelayUrl) {
-      downloadRomFromRelay(function (downloadedFile, downloadedCore, gameId) {
+      downloadRomFromRelay(function (downloadedFile, downloadedCore, gameId, downloadedBios) {
         if (!downloadedFile) return;
         if (gameId) netplayGameId = gameId;
         var finalCore = downloadedCore || core || detectConsole(downloadedFile);
@@ -907,50 +1266,44 @@ KM.App = (function () {
           setNetplayStatus('Khong nhan dien duoc console cua ROM host.');
           return;
         }
-        loadRom(downloadedFile, finalCore);
+        selectedBiosFile = downloadedBios;
+        loadRom(downloadedFile, finalCore, downloadedBios);
       });
     } else {
       if (!file) {
-        setNetplayStatus('Host da tao phong. Hay chon cung file ROM roi bam lai.');
+        setNetplayStatus('Không có ROM relay. Hãy kết nối RomM và chọn cùng game ở cả hai thiết bị.');
         return;
       }
       if (!core) core = detectConsole(file);
-      var select = document.getElementById('console-select');
-      if (!core && select) core = select.value;
       if (!core) {
         setNetplayStatus('Khong nhan dien duoc console.');
         return;
       }
-      loadRom(file, core);
+      loadRom(file, core, selectedBiosFile);
     }
   }
 
   function playSingle() {
     var file = getSelectedRom();
     if (!file) {
-      setNetplayStatus('Chon file ROM truoc.');
+      setNetplayStatus('Chọn game trong thư viện RomM trước.');
       return;
     }
     var core = getSelectedCore(file);
-    var select = document.getElementById('console-select');
-    if (!core && select) core = select.value;
     if (!core) {
       setNetplayStatus('Khong nhan dien duoc console.');
       return;
     }
     netplayMode = 'single';
-    hashRomFile(file, function (id) { netplayGameId = id; loadRom(file, core); });
+    hashRomFile(file, function (id) { netplayGameId = id; loadRom(file, core, selectedBiosFile); });
   }
 
   function autoConnectOnline() {
     var file = getSelectedRom();
     var core = file ? getSelectedCore(file) : null;
-    var select = document.getElementById('console-select');
-    if (!core && select) core = select.value;
 
     if (file) {
       if (!core) core = detectConsole(file);
-      if (!core && select) core = select.value;
       if (!core) {
         setNetplayStatus('Khong nhan dien duoc console.');
         return;
@@ -983,38 +1336,75 @@ KM.App = (function () {
       audio = KM.Audio.create({ enabled: settings.sfx });
     }
 
-    var romPicker = el('div', { id: 'rom-picker', class: 'screen rom-picker active' }, [
-      el('h1', { text: 'Kid Math Retro' }),
-      el('p', { text: 'Chon file ROM de bat dau choi' }),
-      el('input', { type: 'file', id: 'rom-input', accept: '.nes,.snes,.smc,.sfc,.gb,.gbc,.gba,.md,.gen,.bin,.n64,.z64,.v64,.nds,.cue,.iso,.chd,.pce,.a26,.a78,.col,.msx,.int,.jag,.lnx' }),
-      el('label', { for: 'rom-input', class: 'btn btn-primary', text: 'Chon file ROM' }),
-      el('div', { id: 'console-picker', class: 'console-picker', style: { display: 'none' } }, [
-        el('p', { text: 'Khong nhan dang duoc console. Chon thu cong:' }),
-        el('select', { id: 'console-select' }),
-        el('button', { class: 'btn btn-primary', text: 'OK', on: { click: function () {
-          selectedConsoleCore = document.getElementById('console-select').value;
-          var file = document.getElementById('rom-input').files[0];
-          if (file) {
-            selectedRomFile = file;
-            setNetplayStatus('Da chon: ' + file.name);
-          }
-        } } })
+    var romPicker = el('div', { id: 'rom-picker', class: 'screen rom-picker launcher-screen active' }, [
+      el('header', { class: 'launcher-header' }, [
+        el('div', { class: 'launcher-brand' }, [
+          el('span', { class: 'launcher-mark', text: 'KM' }),
+          el('div', {}, [
+            el('h1', { text: 'Kid Math Retro' }),
+            el('p', { text: 'Thư viện game RomM' })
+          ])
+        ]),
+        el('span', { class: 'launcher-tagline', text: 'Chơi game · học toán' })
       ]),
-      el('div', { class: 'netplay-panel' }, [
-        el('h2', { text: 'Choi online 2 nguoi (tu dong)' }),
-        el('p', { text: 'Khong can ma phong/mat khau. Host chon ROM roi bam nut; may kia bam cung nut de tu dong ket noi. Neu co relay, host se gui ROM.' }),
+      el('section', { id: 'romm-login-panel', class: 'romm-login-panel' }, [
+        el('div', { class: 'romm-login-copy' }, [
+          el('p', { class: 'launcher-eyebrow', text: 'THƯ VIỆN RIÊNG CỦA BẠN' }),
+          el('h2', { text: 'Kết nối RomM để bắt đầu' }),
+          el('p', { text: 'Đăng nhập vào máy chủ RomM của bạn để duyệt game và chơi ngay trong Kid Math. Mật khẩu không được lưu; token chỉ tồn tại trong phiên trình duyệt này.' })
+        ]),
+        el('form', { id: 'romm-connect-form', class: 'romm-connect-form' }, [
+          el('label', { for: 'romm-url', text: 'Địa chỉ RomM' }),
+          el('input', { id: 'romm-url', type: 'url', required: 'required', placeholder: 'https://romm.example.com', autocomplete: 'url' }),
+          el('label', { for: 'romm-username', text: 'Tên đăng nhập' }),
+          el('input', { id: 'romm-username', type: 'text', required: 'required', autocomplete: 'username' }),
+          el('label', { for: 'romm-password', text: 'Mật khẩu RomM' }),
+          el('input', { id: 'romm-password', type: 'password', required: 'required', autocomplete: 'current-password' }),
+          el('button', { class: 'btn btn-primary', type: 'submit', text: 'Đăng nhập RomM' })
+        ]),
+        el('p', { id: 'romm-connection-status', class: 'romm-status', role: 'status', 'aria-live': 'polite' }),
+        el('p', { class: 'romm-legal-note', text: 'Chỉ tải lên ROM/BIOS mà bạn có quyền sử dụng. RomM lưu file trên ổ đĩa máy chủ của bạn.' })
+      ]),
+      el('section', { id: 'romm-library-panel', class: 'romm-library-panel', style: { display: 'none' } }, [
+        el('div', { class: 'romm-library-toolbar' }, [
+          el('div', { class: 'romm-library-title' }, [
+            el('p', { class: 'launcher-eyebrow', text: 'THƯ VIỆN CỦA BẠN' }),
+            el('h2', { text: 'Chọn game để chơi' })
+          ]),
+          el('div', { class: 'romm-library-actions' }, [
+            el('input', { id: 'romm-search', type: 'search', placeholder: 'Tìm game…', 'aria-label': 'Tìm game' }),
+            el('select', { id: 'romm-filter', 'aria-label': 'Lọc theo hệ máy' }, [
+              el('option', { value: 'all', text: 'Tất cả hệ máy' }),
+              el('option', { value: 'ps1', text: 'PlayStation / PS1' }),
+              el('option', { value: 'ps2', text: 'PlayStation 2' }),
+              el('option', { value: 'other', text: 'Hệ máy khác' })
+            ]),
+            el('button', { id: 'romm-refresh', class: 'btn btn-ghost', type: 'button', text: 'Làm mới' }),
+            el('a', { id: 'romm-open-server', class: 'btn btn-ghost', href: '#', target: '_blank', rel: 'noopener noreferrer', text: 'Quản lý ROM/BIOS' }),
+            el('button', { id: 'romm-logout', class: 'btn btn-ghost', type: 'button', text: 'Đăng xuất' })
+          ])
+        ]),
+        el('p', { id: 'romm-library-status', class: 'romm-status', role: 'status', 'aria-live': 'polite' }),
+        el('div', { id: 'romm-game-grid', class: 'romm-game-grid' })
+      ]),
+      el('div', { class: 'netplay-panel launcher-netplay-panel' }, [
+        el('div', {}, [
+          el('h3', { text: 'Chơi online 2 người' }),
+          el('p', { text: 'Chọn “Chơi online” trên một game để làm host, hoặc tham gia phòng đang mở.' })
+        ]),
         el('div', { class: 'netplay-row' }, [
-          el('button', { class: 'btn btn-primary', text: 'Choi don', on: { click: playSingle } }),
-          el('button', { class: 'btn btn-primary', text: 'Choi online tu dong', on: { click: autoConnectOnline } }),
-          el('button', { class: 'btn btn-ghost', text: 'Kiem tra server', on: { click: testNetplayServer } })
+          el('button', { id: 'romm-online-join', class: 'btn btn-primary', type: 'button', text: 'Tham gia tự động' }),
+          el('button', { class: 'btn btn-ghost', type: 'button', text: 'Kiểm tra server', on: { click: testNetplayServer } })
         ]),
         el('p', { id: 'netplay-status', class: 'netplay-status', text: '' }),
-        el('p', { id: 'netplay-host-status', class: 'netplay-status', text: 'Host: chua ket noi' }),
-        el('p', { class: 'netplay-status', text: 'Server: ' + netplayServerUrl })
+        el('p', { id: 'netplay-host-status', class: 'netplay-status', text: 'Host: chưa kết nối' }),
+        el('p', { class: 'netplay-status', text: 'Netplay: ' + netplayServerUrl })
       ])
     ]);
     netplayStatusEl = romPicker.querySelector('#netplay-status');
     netplayHostStatusEl = romPicker.querySelector('#netplay-host-status');
+    rommConnectionStatusEl = romPicker.querySelector('#romm-connection-status');
+    rommLibraryStatusEl = romPicker.querySelector('#romm-library-status');
     app.appendChild(romPicker);
 
     var gameScreen = el('div', { id: 'game-screen', class: 'screen game-screen', style: { display: 'none' } }, [
@@ -1029,14 +1419,23 @@ KM.App = (function () {
     ]);
     app.appendChild(gameScreen);
 
-    var questionModal = el('div', { id: 'question-modal', class: 'question-modal', style: { display: 'none' } }, [
-      el('div', { class: 'modal-card' }, [
-        el('p', { id: 'question-text', class: 'question-text' }),
-        el('div', { id: 'question-visual', class: 'question-visual' }),
-        el('div', { id: 'question-choices', class: 'question-choices' }),
-        el('p', { id: 'question-hint', class: 'question-hint', style: { display: 'none' } }),
-        el('p', { class: 'question-control-hint', text: 'Chon bang A/B/X/Y hoac phim 1/2/3' }),
-        el('button', { class: 'btn btn-ghost', text: '🔊 Nghe lai', on: { click: function () {
+    var questionModal = el('div', { id: 'question-modal', class: 'question-modal', style: { display: 'none' }, role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'question-text' }, [
+      el('div', { class: 'modal-card question-fullscreen-card' }, [
+        el('header', { class: 'question-header' }, [
+          el('span', { class: 'question-brand', text: 'Kid Math' }),
+          el('span', { id: 'question-meta', class: 'question-meta' })
+        ]),
+        el('main', { class: 'question-content' }, [
+          el('p', { id: 'question-text', class: 'question-text' }),
+          el('p', { id: 'question-say', class: 'question-say', style: { display: 'none' } }),
+          el('div', { id: 'question-equation', class: 'question-equation', style: { display: 'none' } }),
+          el('div', { id: 'question-visual', class: 'question-visual' }),
+          el('div', { id: 'question-choices', class: 'question-choices' }),
+          el('p', { id: 'question-hint', class: 'question-hint', style: { display: 'none' } })
+        ]),
+        el('footer', { class: 'question-footer' }, [
+          el('p', { class: 'question-control-hint', text: 'Chọn đáp án bằng nút A/B/X/Y, bàn phím 1–4 hoặc chạm màn hình' }),
+          el('button', { class: 'btn btn-ghost question-repeat', type: 'button', text: '🔊 Nghe lại câu hỏi', on: { click: function () {
           if (activeQuestion && settings.speech && window.speechSynthesis) {
             try { window.speechSynthesis.cancel(); } catch (e) {}
             var utter = new SpeechSynthesisUtterance(activeQuestion.say);
@@ -1044,11 +1443,12 @@ KM.App = (function () {
             window.speechSynthesis.speak(utter);
           }
         } } })
+        ])
       ])
     ]);
     app.appendChild(questionModal);
 
-    setupRomPicker();
+    setupRomMControls();
     setupKeyboard();
     setupGamepadAnswers();
   }

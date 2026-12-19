@@ -1,16 +1,20 @@
 // Service Worker for Kid Math Retro
-var CACHE_NAME = 'kid-math-retro-v3';
+var CACHE_NAME = 'kid-math-romm-v1';
 var APP_SHELL = [
   '/',
   '/index.html',
   '/manifest.json',
   '/css/app.css',
   '/js/app.js',
+  '/js/core/vi-numbers.js',
   '/js/data/tuning.js',
   '/js/core/audio.js',
-  '/js/domain/curriculum.js',
+  '/js/data/curriculum.js',
   '/js/domain/questions.js',
-  '/js/data/game-map.js'
+  '/js/data/game-map.js',
+  '/js/ui/components.js',
+  '/js/ui/visuals.js',
+  '/js/romm-client.js'
 ];
 
 self.addEventListener('install', function (e) {
@@ -40,7 +44,7 @@ self.addEventListener('activate', function (e) {
 });
 
 self.addEventListener('fetch', function (e) {
-  // Network first for API/CDN, cache first for app shell
+  // Never cache authenticated RomM requests or ROM/BIOS downloads in the app shell.
   var url = e.request.url;
   if (url.indexOf('cdn.emulatorjs.org') !== -1) {
     // Cache EmulatorJS cores on first load
@@ -61,6 +65,14 @@ self.addEventListener('fetch', function (e) {
       })
     );
   } else {
+    var requestUrl = new URL(url);
+    if (requestUrl.origin !== self.location.origin ||
+        e.request.headers.has('Authorization') ||
+        requestUrl.pathname.indexOf('/api/') === 0) {
+      e.respondWith(fetch(e.request));
+      return;
+    }
+
     // Cache first for app shell
     e.respondWith(
       caches.match(e.request).then(function (cached) {

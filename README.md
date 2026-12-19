@@ -1,10 +1,17 @@
-# Bé Vui Học Toán 1
+# Kid Math Retro
 
-Game web tĩnh dạy **Toán lớp 1 – Tập 1 (Kết nối tri thức với cuộc sống)** cho trẻ 6 tuổi.
-Bé trả lời đúng để nhận **xe đua, sao và confetti**; sai thì được nhắc nhẹ và thử lại,
-không bị trừ sao, không có màn thua, không có đồng hồ đếm ngược.
+Web launcher kết nối **RomM** để duyệt thư viện game riêng, tải game/firmware có quyền sử dụng
+và chơi các hệ máy được EmulatorJS hỗ trợ. Câu hỏi Toán tiếng Việt phủ toàn màn hình giữa
+các lượt chơi; dữ liệu thư viện và file game ở máy chủ RomM, không nằm trong Git/repo.
 
-**Link cho tablet:** **https://be-vui-hoc-toan-1.onrender.com**
+- **PlayStation (PS1):** chơi trong browser; BIOS có thể lấy từ RomM nếu đã được tải lên.
+- **PlayStation 2:** lưu/quản lý ROM và BIOS trong RomM; cần emulator native để chơi (EmulatorJS
+  không có core PS2 trong browser).
+- **RomM server:** cấu hình OCI/Docker và lưu trữ bền vững ở [`deploy/romm/README.md`](deploy/romm/README.md).
+- **Link web:** **https://be-vui-hoc-toan-1.onrender.com** (frontend tĩnh; ROM/BIOS không lưu trên Render).
+
+> Các phần tài liệu Toán lớp 1 bên dưới mô tả phiên bản học tập trước đây; chúng được giữ lại
+> để tham khảo và chưa được chuyển đổi sang launcher Retro.
 
 ![Trang chủ](production/qa/screenshots/02-home.png)
 
