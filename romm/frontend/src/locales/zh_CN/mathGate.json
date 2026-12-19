@@ -1,0 +1,8 @@
+{
+  "correct": "回答正确，游戏继续。",
+  "instruction": "答对后即可继续游戏。",
+  "listen": "朗读题目",
+  "progress": "第 {level} 级 · 第 {question} 题",
+  "title": "数学小测",
+  "wrong": "还不对。新题已准备好。"
+}

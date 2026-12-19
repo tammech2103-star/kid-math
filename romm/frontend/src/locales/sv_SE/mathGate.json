@@ -1,0 +1,8 @@
+{
+  "correct": "Rätt. Spelet fortsätter.",
+  "instruction": "Svara rätt för att fortsätta spelet.",
+  "listen": "Läs upp frågan",
+  "progress": "Nivå {level} · Fråga {question}",
+  "title": "Mattepaus",
+  "wrong": "Inte riktigt. En ny fråga är redo."
+}

@@ -1,0 +1,8 @@
+{
+  "correct": "Doğru. Oyun devam ediyor.",
+  "instruction": "Oyuna devam etmek için doğru cevap ver.",
+  "listen": "Soruyu sesli oku",
+  "progress": "Seviye {level} · Soru {question}",
+  "title": "Matematik molası",
+  "wrong": "Tam değil. Yeni bir soru hazır."
+}

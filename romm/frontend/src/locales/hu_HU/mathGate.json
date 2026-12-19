@@ -1,0 +1,8 @@
+{
+  "correct": "Helyes. A játék folytatódik.",
+  "instruction": "Válaszolj helyesen a játék folytatásához.",
+  "listen": "A kérdés felolvasása",
+  "progress": "{level}. szint · {question}. kérdés",
+  "title": "Matematikai szünet",
+  "wrong": "Nem egészen. Új kérdés következik."
+}

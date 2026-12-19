@@ -1,0 +1,8 @@
+{
+  "correct": "Správně. Hra pokračuje.",
+  "instruction": "Odpověz správně a pokračuj ve hře.",
+  "listen": "Přečíst otázku nahlas",
+  "progress": "Úroveň {level} · Otázka {question}",
+  "title": "Matematická přestávka",
+  "wrong": "Ne tak docela. Je připravena nová otázka."
+}

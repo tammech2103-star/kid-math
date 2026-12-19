@@ -1,0 +1,8 @@
+{
+  "correct": "Correct. Resuming the game.",
+  "instruction": "Answer correctly to resume the game.",
+  "listen": "Read the question aloud",
+  "progress": "Level {level} · Question {question}",
+  "title": "Math break",
+  "wrong": "Not quite. A new question is ready."
+}

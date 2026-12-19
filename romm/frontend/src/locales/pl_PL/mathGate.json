@@ -1,0 +1,8 @@
+{
+  "correct": "Poprawna odpowiedź. Gra zostaje wznowiona.",
+  "instruction": "Odpowiedz poprawnie, aby wznowić grę.",
+  "listen": "Przeczytaj pytanie na głos",
+  "progress": "Poziom {level} · Pytanie {question}",
+  "title": "Przerwa na matematykę",
+  "wrong": "Nie tym razem. Gotowe jest nowe pytanie."
+}

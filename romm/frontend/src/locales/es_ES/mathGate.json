@@ -1,0 +1,8 @@
+{
+  "correct": "Correcto. El juego continúa.",
+  "instruction": "Responde correctamente para reanudar el juego.",
+  "listen": "Leer la pregunta en voz alta",
+  "progress": "Nivel {level} · Pregunta {question}",
+  "title": "Pausa de matemáticas",
+  "wrong": "No del todo. Hay una nueva pregunta."
+}

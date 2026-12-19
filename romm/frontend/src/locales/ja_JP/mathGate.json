@@ -1,0 +1,8 @@
+{
+  "correct": "正解です。ゲームを再開します。",
+  "instruction": "正解してゲームを再開しましょう。",
+  "listen": "問題を読み上げる",
+  "progress": "レベル {level}・問題 {question}",
+  "title": "算数チャレンジ",
+  "wrong": "不正解です。新しい問題です。"
+}

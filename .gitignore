@@ -16,3 +16,7 @@ romm/node_modules/
 romm/.venv/
 romm/backend/.venv/
 
+romm/backend/romm_test/
+romm/romm_mock/
+romm/.pytest_cache/
+

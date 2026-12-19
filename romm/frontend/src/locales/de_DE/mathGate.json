@@ -1,0 +1,8 @@
+{
+  "correct": "Richtig. Das Spiel geht weiter.",
+  "instruction": "Beantworte die Frage richtig, um das Spiel fortzusetzen.",
+  "listen": "Frage vorlesen",
+  "progress": "Stufe {level} · Frage {question}",
+  "title": "Mathepause",
+  "wrong": "Nicht ganz. Eine neue Frage ist bereit."
+}

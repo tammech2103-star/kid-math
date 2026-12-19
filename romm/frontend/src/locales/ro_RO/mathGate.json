@@ -1,0 +1,8 @@
+{
+  "correct": "Corect. Jocul se reia.",
+  "instruction": "Răspunde corect pentru a relua jocul.",
+  "listen": "Citește întrebarea cu voce tare",
+  "progress": "Nivelul {level} · Întrebarea {question}",
+  "title": "Pauză de matematică",
+  "wrong": "Nu chiar. Este pregătită o întrebare nouă."
+}
