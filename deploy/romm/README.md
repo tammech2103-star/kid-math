@@ -1,8 +1,11 @@
 # RomM server for Kid Math
 
-This deployment runs the official RomM container with persistent local folders for
-the ROM library, BIOS/firmware, uploads, configuration, and database. It does not
-include any ROM or BIOS files.
+This deployment builds the Kid Math RomM frontend from the vendored AGPL-3.0
+source in `romm/`, then layers that frontend over the matching official RomM
+5.5.2 server image. The question gate is integrated into RomM's browser
+EmulatorJS player. Persistent folders hold the ROM library, BIOS/firmware,
+uploads, configuration, and database. No playable game ROMs or BIOS images are
+added by this integration.
 
 ## Free cloud option (OCI Always Free)
 
@@ -19,8 +22,8 @@ and its free web services cannot attach persistent disks.
 ## 1. Prepare the VM and DNS
 
 1. Create an OCI Linux VM and keep the SSH private key private.
-2. Add a DNS `A` record for a hostname you control (for example
-   `romm.example.com`) pointing to the VM's public IPv4 address.
+2. Register a free DuckDNS hostname (for example `your-subdomain.duckdns.org`)
+   and point it to the VM's public IPv4 address.
 3. Allow inbound TCP ports `22`, `80`, and `443` in the OCI network security
    rules. Do not expose MariaDB publicly.
 4. Install Docker Engine and the Docker Compose plugin on the VM.
@@ -42,16 +45,13 @@ Edit `.env`:
 
 - Set `ROMM_DOMAIN` to the DNS hostname.
 - Replace all three secret placeholders with unique random values.
-- Keep `ROMM_CORS_ALLOWED_ORIGINS` set to the exact Kid Math origin. Do not use
-  `*` for the authenticated browser client.
-
 The `.env` file and `data/` are excluded from Git. Never paste passwords, API
 tokens, ROMs, or BIOS files into this repository.
 
-## 3. Start RomM
+## 3. Build and start RomM
 
 ```sh
-docker compose --env-file .env up -d
+docker compose --env-file .env up --build -d
 docker compose ps
 docker compose logs -f romm
 ```
@@ -84,21 +84,21 @@ RomM uploads for games and firmware require appropriate user permissions
 (`roms.write` and `firmware.write`). Kid Math uses a short-lived, read-scoped
 RomM access token for browsing and playing; it does not upload files itself.
 
-## 5. Connect Kid Math
+## 5. Play with the math gate
 
-Open Kid Math and enter:
+RomM is the main application and login page. When a supported game launches in
+the browser, Kid Math pauses EmulatorJS every five minutes and displays a
+full-screen Vietnamese question. Correct answers resume play and reset the
+timer. Wrong answers replace the question without resuming the game.
 
-- RomM URL: `https://<ROMM_DOMAIN>`
-- Your RomM username and password
+PlayStation games run in EmulatorJS and can use PS1 firmware stored by RomM.
+PS2 games and firmware remain manageable in the same library, but PS2 requires
+a native emulator and does not receive the browser math overlay.
 
-Kid Math exchanges the password for a scoped OAuth token and stores the token
-only in the current browser session. The password is not saved. If the connection
-fails with a network/CORS error, verify the exact `ROMM_CORS_ALLOWED_ORIGINS`
-value in `.env`, then apply it:
-
-```sh
-docker compose --env-file .env up -d
-```
+The source for this customized RomM frontend, including the Kid Math changes, is
+in the `romm/` directory of the Kid Math repository. RomM is AGPL-3.0; preserve
+its license notices and provide users access to the corresponding modified
+source when this server is offered over a network.
 
 ## Backups
 
