@@ -32,6 +32,13 @@ services:
       ROMM_BASE_URL: https://${ROMM_DOMAIN:?Set ROMM_DOMAIN in .env}
       ROMM_SESSION_SECURE_COOKIE: "true"
       TZ: ${TZ:-Asia/Ho_Chi_Minh}
+      HASHEOUS_API_ENABLED: ${HASHEOUS_API_ENABLED:-true}
+      PLAYMATCH_API_ENABLED: ${PLAYMATCH_API_ENABLED:-false}
+      IGDB_CLIENT_ID: ${IGDB_CLIENT_ID:-}
+      IGDB_CLIENT_SECRET: ${IGDB_CLIENT_SECRET:-}
+      SCREENSCRAPER_USER: ${SCREENSCRAPER_USER:-}
+      SCREENSCRAPER_PASSWORD: ${SCREENSCRAPER_PASSWORD:-}
+      STEAMGRIDDB_API_KEY: ${STEAMGRIDDB_API_KEY:-}
     volumes:
       - ./data/library:/romm/library
       - ./data/assets:/romm/assets
