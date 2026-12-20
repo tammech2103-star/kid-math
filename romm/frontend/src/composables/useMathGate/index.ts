@@ -30,7 +30,7 @@ interface MathGateEmulator {
   play?: () => void;
 }
 
-const QUESTION_INTERVAL_SECONDS = 300;
+const QUESTION_INTERVAL_SECONDS = 10;
 
 export interface UseMathGateOptions {
   onCorrect?: () => void;
