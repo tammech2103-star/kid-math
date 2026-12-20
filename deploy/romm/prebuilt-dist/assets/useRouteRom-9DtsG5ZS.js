@@ -1,0 +1,1 @@
+import{h as e,k as t}from"./vue.runtime.esm-bundler-hYsbMmGA.js";import{t as n}from"./useApi-A8c8Zi5P-CQjQ2YlH.js";import{n as r}from"./index-BpiisR3k.js";t();function i(e){let t=e.params.rom,n=typeof t==`string`?Number(t):NaN;return Number.isInteger(n)?n:null}function a(){let t=n(),a=r();return e(()=>{let e=i(t);return e===null?null:a.getDetailedRom(e)})}export{a as n,i as t};

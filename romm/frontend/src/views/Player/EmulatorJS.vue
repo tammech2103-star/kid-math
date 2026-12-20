@@ -1634,9 +1634,16 @@ html[data-bp~="md-and-up"]
 /* ── Running state ───────────────────────────────────────── */
 .r-ejs__stage {
   position: fixed;
-  inset: var(--r-stage-inset);
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
   background: var(--r-color-canvas-bg);
   z-index: 1;
+}
+
+.r-ejs__stage :deep(#game) {
+  width: 100%;
+  height: 100%;
 }
 
 /* EmulatorJS parks its touch menu button 5px into the corner, which lands
