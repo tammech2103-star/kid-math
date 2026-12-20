@@ -145,9 +145,9 @@ export function useMathGate(options: UseMathGateOptions = {}) {
     }, 1000);
   }
 
-  function makeQuestion(previous?: KidMathQuestion | null) {
+  async function makeQuestion(previous?: KidMathQuestion | null) {
     try {
-      return questionForLevel(level.value, previous);
+      return await questionForLevel(level.value, previous);
     } catch (error) {
       console.error("Generating the math gate question failed", error);
       options.onError?.(error);
@@ -155,10 +155,10 @@ export function useMathGate(options: UseMathGateOptions = {}) {
     }
   }
 
-  function showQuestion() {
+  async function showQuestion() {
     if (isGuest()) return;
     clearIntervalTimer();
-    const next = makeQuestion();
+    const next = await makeQuestion();
     if (!next) return;
 
     questionId += 1;
@@ -196,14 +196,14 @@ export function useMathGate(options: UseMathGateOptions = {}) {
     startTimer();
   }
 
-  function showDifferentQuestion(previous: KidMathQuestion) {
+  async function showDifferentQuestion(previous: KidMathQuestion) {
     wrongCount += 1;
     if (wrongCount >= 3) {
       level.value = Math.max(1, level.value - 1);
       wrongCount = 0;
     }
 
-    const next = makeQuestion(previous);
+    const next = await makeQuestion(previous);
     if (!next) return;
     questionId += 1;
     questionNumber.value += 1;
@@ -225,7 +225,7 @@ export function useMathGate(options: UseMathGateOptions = {}) {
       completeQuestion();
       return;
     }
-    showDifferentQuestion(question.value);
+    void showDifferentQuestion(question.value);
   }
 
   function answer(value: number | string) {

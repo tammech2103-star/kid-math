@@ -27,7 +27,7 @@ afterEach(() => {
 });
 
 describe("Kid Math question source", () => {
-  it("uses the level's lesson and skips the current question after a wrong answer", () => {
+  it("uses the level's lesson and skips the current question after a wrong answer", async () => {
     const firstLesson = { activity: "count" };
     const secondLesson = { activity: "add" };
     const repeated = question("Same question", 1);
@@ -47,7 +47,7 @@ describe("Kid Math question source", () => {
     } satisfies KidMathApi;
 
     expect(kidMathLevelCount()).toBe(2);
-    expect(questionForLevel(2, repeated)).toEqual(fresh);
+    expect(await questionForLevel(2, repeated)).toEqual(fresh);
     expect(forLesson).toHaveBeenCalledWith(
       secondLesson,
       expect.objectContaining({
