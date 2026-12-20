@@ -1,0 +1,1 @@
+var e=`정답입니다. 게임이 다시 시작됩니다.`,t=`정답을 맞히면 게임을 다시 시작할 수 있습니다.`,n=`문제 소리 내어 읽기`,r=`레벨 {level} · 문제 {question}`,i=`수학 쉬는 시간`,a=`아쉽네요. 새 문제가 나왔습니다.`,o={correct:e,instruction:t,listen:n,progress:r,title:i,wrong:a};export{e as correct,o as default,t as instruction,n as listen,r as progress,i as title,a as wrong};

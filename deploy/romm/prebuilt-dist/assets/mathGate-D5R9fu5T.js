@@ -1,0 +1,1 @@
+var e=`正解です。ゲームを再開します。`,t=`正解してゲームを再開しましょう。`,n=`問題を読み上げる`,r=`レベル {level}・問題 {question}`,i=`算数チャレンジ`,a=`不正解です。新しい問題です。`,o={correct:e,instruction:t,listen:n,progress:r,title:i,wrong:a};export{e as correct,o as default,t as instruction,n as listen,r as progress,i as title,a as wrong};

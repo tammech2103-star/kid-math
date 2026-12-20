@@ -1,0 +1,1 @@
+import{i as e}from"./utils-6AIOrWQP.js";function t({userId:t,avatarPath:n,updatedAt:r}){return!n||t==null?e:`/api/users/${t}/avatar?ts=${r}`}export{t};

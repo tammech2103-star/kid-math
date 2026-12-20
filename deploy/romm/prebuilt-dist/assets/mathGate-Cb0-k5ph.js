@@ -1,0 +1,1 @@
+var e=`Správně. Hra pokračuje.`,t=`Odpověz správně a pokračuj ve hře.`,n=`Přečíst otázku nahlas`,r=`Úroveň {level} · Otázka {question}`,i=`Matematická přestávka`,a=`Ne tak docela. Je připravena nová otázka.`,o={correct:e,instruction:t,listen:n,progress:r,title:i,wrong:a};export{e as correct,o as default,t as instruction,n as listen,r as progress,i as title,a as wrong};

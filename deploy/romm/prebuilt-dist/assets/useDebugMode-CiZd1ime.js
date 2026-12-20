@@ -1,0 +1,1 @@
+import{y as e}from"./injectionSymbols-CGHHjbrE-D2wEiAV_.js";var t=e(`settings.v2.debugMode`,!1);function n(){return{enabled:t}}export{n as t};

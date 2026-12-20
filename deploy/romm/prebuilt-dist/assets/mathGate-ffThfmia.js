@@ -1,0 +1,1 @@
+var e=`Doğru. Oyun devam ediyor.`,t=`Oyuna devam etmek için doğru cevap ver.`,n=`Soruyu sesli oku`,r=`Seviye {level} · Soru {question}`,i=`Matematik molası`,a=`Tam değil. Yeni bir soru hazır.`,o={correct:e,instruction:t,listen:n,progress:r,title:i,wrong:a};export{e as correct,o as default,t as instruction,n as listen,r as progress,i as title,a as wrong};

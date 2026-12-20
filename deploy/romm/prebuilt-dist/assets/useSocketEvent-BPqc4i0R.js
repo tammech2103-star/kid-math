@@ -1,0 +1,1 @@
+import{ft as e,st as t}from"./vue.runtime.esm-bundler-hYsbMmGA.js";import{t as n}from"./socket-CooFctB-.js";t();function r(t,r,i={}){i.connect!==!1&&!n.connected&&n.connect();let a=r;n.on(t,a);let o=!1,s=()=>{o||(o=!0,n.off(t,a))};return e(s),{stop:s}}export{r as t};

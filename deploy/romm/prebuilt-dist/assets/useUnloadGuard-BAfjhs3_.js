@@ -1,0 +1,1 @@
+import{D as e}from"./injectionSymbols-CGHHjbrE-D2wEiAV_.js";import{St as t,st as n}from"./vue.runtime.esm-bundler-hYsbMmGA.js";n();function r(n){typeof window<`u`&&e(window,`beforeunload`,e=>{t(n)&&(e.preventDefault(),e.returnValue=``)})}export{r as t};

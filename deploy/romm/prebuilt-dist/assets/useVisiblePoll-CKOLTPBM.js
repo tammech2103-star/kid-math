@@ -1,0 +1,1 @@
+import{C as e,K as t}from"./injectionSymbols-CGHHjbrE-D2wEiAV_.js";import{$ as n,k as r}from"./vue.runtime.esm-bundler-hYsbMmGA.js";r();function i(r,i,{immediate:a=!0}={}){let o=e(),s=t(()=>{o.value===`visible`&&r()},i,{immediate:a});return n(o,e=>{e===`visible`&&s.isActive.value&&r()}),s}export{i as t};

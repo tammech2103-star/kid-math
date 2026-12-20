@@ -1,0 +1,1 @@
+import{A as e,ft as t,k as n,st as r}from"./vue.runtime.esm-bundler-hYsbMmGA.js";n(),r();function i(n,r){let i=e(`emitter`);i?.on(n,r);let a=!1,o=()=>{a||(a=!0,i?.off(n,r))};return t(o),{stop:o}}export{i as t};

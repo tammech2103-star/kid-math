@@ -1,0 +1,1 @@
+var e=`Correct. Resuming the game.`,t=`Answer correctly to resume the game.`,n=`Read the question aloud`,r=`Level {level} · Question {question}`,i=`Math break`,a=`Not quite. A new question is ready.`,o={correct:e,instruction:t,listen:n,progress:r,title:i,wrong:a};export{e as correct,o as default,t as instruction,n as listen,r as progress,i as title,a as wrong};
