@@ -1,1 +1,0 @@
-var e=`答對了，遊戲繼續。`,t=`答對後即可繼續遊戲。`,n=`朗讀題目`,r=`第 {level} 級 · 第 {question} 題`,i=`數學小測`,a=`還不對，已準備好新題目。`,o={correct:e,instruction:t,listen:n,progress:r,title:i,wrong:a};export{e as correct,o as default,t as instruction,n as listen,r as progress,i as title,a as wrong};

@@ -1,1 +1,0 @@
-var e=`Rätt. Spelet fortsätter.`,t=`Svara rätt för att fortsätta spelet.`,n=`Läs upp frågan`,r=`Nivå {level} · Fråga {question}`,i=`Mattepaus`,a=`Inte riktigt. En ny fråga är redo.`,o={correct:e,instruction:t,listen:n,progress:r,title:i,wrong:a};export{e as correct,o as default,t as instruction,n as listen,r as progress,i as title,a as wrong};

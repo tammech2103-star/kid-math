@@ -4,5 +4,14 @@
   "listen": "Przeczytaj pytanie na głos",
   "progress": "Poziom {level} · Pytanie {question}",
   "title": "Przerwa na matematykę",
-  "wrong": "Nie tym razem. Gotowe jest nowe pytanie."
+  "wrong": "Nie tym razem. Gotowe jest nowe pytanie.",
+  "gradeLabel": "Poziom nauczania",
+  "intervalLabel": "Odst?p pyta?",
+  "intervalMinutes": "Co {minutes} min",
+  "grade": {
+    "preschool": "Przedszkole",
+    "grade1": "Poziom 1",
+    "grade2": "Poziom 2",
+    "grade3": "Poziom 3"
+  }
 }

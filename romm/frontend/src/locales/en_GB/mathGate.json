@@ -4,5 +4,14 @@
   "listen": "Read the question aloud",
   "progress": "Level {level} · Question {question}",
   "title": "Maths break",
-  "wrong": "Not quite. A new question is ready."
+  "wrong": "Not quite. A new question is ready.",
+  "gradeLabel": "School level",
+  "intervalLabel": "Question interval",
+  "intervalMinutes": "Every {minutes} min",
+  "grade": {
+    "preschool": "Preschool",
+    "grade1": "Primary 1",
+    "grade2": "Primary 2",
+    "grade3": "Primary 3"
+  }
 }

@@ -4,5 +4,14 @@
   "listen": "Soruyu sesli oku",
   "progress": "Seviye {level} · Soru {question}",
   "title": "Matematik molası",
-  "wrong": "Tam değil. Yeni bir soru hazır."
+  "wrong": "Tam değil. Yeni bir soru hazır.",
+  "gradeLabel": "Okul seviyesi",
+  "intervalLabel": "Soru aral???",
+  "intervalMinutes": "Her {minutes} dk",
+  "grade": {
+    "preschool": "Okul ?ncesi",
+    "grade1": "Seviye 1",
+    "grade2": "Seviye 2",
+    "grade3": "Seviye 3"
+  }
 }

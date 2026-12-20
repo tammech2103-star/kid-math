@@ -4,5 +4,14 @@
   "listen": "Leggi la domanda ad alta voce",
   "progress": "Livello {level} · Domanda {question}",
   "title": "Pausa matematica",
-  "wrong": "Non proprio. È pronta una nuova domanda."
+  "wrong": "Non proprio. È pronta una nuova domanda.",
+  "gradeLabel": "Livello scolastico",
+  "intervalLabel": "Intervallo domande",
+  "intervalMinutes": "Ogni {minutes} min",
+  "grade": {
+    "preschool": "Scuola materna",
+    "grade1": "Livello 1",
+    "grade2": "Livello 2",
+    "grade3": "Livello 3"
+  }
 }

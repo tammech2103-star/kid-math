@@ -4,5 +4,14 @@
   "listen": "A kérdés felolvasása",
   "progress": "{level}. szint · {question}. kérdés",
   "title": "Matematikai szünet",
-  "wrong": "Nem egészen. Új kérdés következik."
+  "wrong": "Nem egészen. Új kérdés következik.",
+  "gradeLabel": "Iskolai szint",
+  "intervalLabel": "K?rd?s id?k?ze",
+  "intervalMinutes": "Minden {minutes} percben",
+  "grade": {
+    "preschool": "?voda",
+    "grade1": "1. szint",
+    "grade2": "2. szint",
+    "grade3": "3. szint"
+  }
 }

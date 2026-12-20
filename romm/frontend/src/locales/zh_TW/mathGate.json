@@ -4,5 +4,14 @@
   "listen": "朗讀題目",
   "progress": "第 {level} 級 · 第 {question} 題",
   "title": "數學小測",
-  "wrong": "還不對，已準備好新題目。"
+  "wrong": "還不對，已準備好新題目。",
+  "gradeLabel": "??",
+  "intervalLabel": "????",
+  "intervalMinutes": "? {minutes} ??",
+  "grade": {
+    "preschool": "??",
+    "grade1": "??1?",
+    "grade2": "??2?",
+    "grade3": "??3?"
+  }
 }

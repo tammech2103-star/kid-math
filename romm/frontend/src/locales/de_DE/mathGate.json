@@ -4,5 +4,14 @@
   "listen": "Frage vorlesen",
   "progress": "Stufe {level} · Frage {question}",
   "title": "Mathepause",
-  "wrong": "Nicht ganz. Eine neue Frage ist bereit."
+  "wrong": "Nicht ganz. Eine neue Frage ist bereit.",
+  "gradeLabel": "Klassenstufe",
+  "intervalLabel": "Frageintervall",
+  "intervalMinutes": "Alle {minutes} Min.",
+  "grade": {
+    "preschool": "Vorschule",
+    "grade1": "Klasse 1",
+    "grade2": "Klasse 2",
+    "grade3": "Klasse 3"
+  }
 }

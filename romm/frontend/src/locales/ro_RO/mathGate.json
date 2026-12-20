@@ -4,5 +4,14 @@
   "listen": "Citește întrebarea cu voce tare",
   "progress": "Nivelul {level} · Întrebarea {question}",
   "title": "Pauză de matematică",
-  "wrong": "Nu chiar. Este pregătită o întrebare nouă."
+  "wrong": "Nu chiar. Este pregătită o întrebare nouă.",
+  "gradeLabel": "Nivel ?colar",
+  "intervalLabel": "Interval ?ntreb?ri",
+  "intervalMinutes": "La fiecare {minutes} min",
+  "grade": {
+    "preschool": "Pre?colar",
+    "grade1": "Nivel 1",
+    "grade2": "Nivel 2",
+    "grade3": "Nivel 3"
+  }
 }

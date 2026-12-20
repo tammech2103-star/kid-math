@@ -4,5 +4,14 @@
   "listen": "Прочети въпроса на глас",
   "progress": "Ниво {level} · Въпрос {question}",
   "title": "Математическа пауза",
-  "wrong": "Не съвсем. Готов е нов въпрос."
+  "wrong": "Не съвсем. Готов е нов въпрос.",
+  "gradeLabel": "Grade level",
+  "intervalLabel": "Question interval",
+  "intervalMinutes": "Every {minutes} min",
+  "grade": {
+    "preschool": "Preschool",
+    "grade1": "Grade 1",
+    "grade2": "Grade 2",
+    "grade3": "Grade 3"
+  }
 }

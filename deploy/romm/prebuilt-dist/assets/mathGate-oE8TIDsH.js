@@ -1,1 +1,0 @@
-var e=`Helyes. A játék folytatódik.`,t=`Válaszolj helyesen a játék folytatásához.`,n=`A kérdés felolvasása`,r=`{level}. szint · {question}. kérdés`,i=`Matematikai szünet`,a=`Nem egészen. Új kérdés következik.`,o={correct:e,instruction:t,listen:n,progress:r,title:i,wrong:a};export{e as correct,o as default,t as instruction,n as listen,r as progress,i as title,a as wrong};

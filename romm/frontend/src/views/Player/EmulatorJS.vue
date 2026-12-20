@@ -35,6 +35,10 @@ import GameCover from "@/components/shared/GameCover.vue";
 import MathGate from "@/components/Player/MathGate.vue";
 import { useActivityPresence } from "@/composables/useActivityPresence";
 import { useMathGate } from "@/composables/useMathGate";
+import {
+  KID_MATH_GRADE_PRESETS,
+  type KidMathGradePreset,
+} from "@/views/Player/mathGate";
 import { useCanPlay } from "@/composables/useCanPlay";
 import { useCoverArt } from "@/composables/useCoverArt";
 import { useEmitterEvent } from "@/composables/useEmitterEvent";
@@ -145,7 +149,32 @@ const Player = defineAsyncComponent(
 const { t, locale } = useI18n();
 const snackbar = useSnackbar();
 const emitter = inject<Emitter<Events>>("emitter");
+const mathGateIntervalMinutes = useUserLocalStorage("kidmath.intervalMinutes", 5, {
+  writeDefaults: false,
+});
+const mathGateGradePreset = useUserLocalStorage<KidMathGradePreset>(
+  "kidmath.gradePreset",
+  "grade1",
+  { writeDefaults: false },
+);
+const mathGateIntervalSeconds = computed(() => {
+  const minutes = Number(mathGateIntervalMinutes.value);
+  if (!Number.isFinite(minutes)) return 300;
+  return Math.min(30, Math.max(1, Math.round(minutes))) * 60;
+});
+const mathGateGradeOptions = computed(() =>
+  KID_MATH_GRADE_PRESETS.map((value) => ({
+    value,
+    label: t(`mathGate.grade.${value}`),
+  })),
+);
+const mathGateIntervalOptions = [1, 2, 3, 5, 10, 15].map((minutes) => ({
+  value: minutes,
+  label: t("mathGate.intervalMinutes", { minutes }),
+}));
 const mathGate = useMathGate({
+  intervalSeconds: mathGateIntervalSeconds,
+  gradePreset: mathGateGradePreset,
   onCorrect: () => snackbar.success(t("mathGate.correct")),
 });
 const mathGateOpen = mathGate.open;
@@ -1189,6 +1218,28 @@ const saveSlot = computed(() => chosenSlot(slotChoice.value, customSlot.value));
             item-title="file_name"
             item-value="id"
             return-object
+          />
+          <RSelect
+            v-model="mathGateGradePreset"
+            variant="outlined"
+            density="comfortable"
+            prepend-inner-icon="mdi-school-outline"
+            hide-details
+            :label="t('mathGate.gradeLabel')"
+            :items="mathGateGradeOptions"
+            item-title="label"
+            item-value="value"
+          />
+          <RSelect
+            v-model="mathGateIntervalMinutes"
+            variant="outlined"
+            density="comfortable"
+            prepend-inner-icon="mdi-timer-outline"
+            hide-details
+            :label="t('mathGate.intervalLabel')"
+            :items="mathGateIntervalOptions"
+            item-title="label"
+            item-value="value"
           />
           <RSwitch v-model="fullscreenOnPlay" :label="t('play.full-screen')" />
           <!-- Only offered when this game actually has a bezel, so the user can

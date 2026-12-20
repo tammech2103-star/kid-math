@@ -1,6 +1,12 @@
-import { onScopeDispose, ref, shallowRef } from "vue";
+import { onScopeDispose, ref, shallowRef, type Ref } from "vue";
 import type { KidMathQuestion } from "@/types/kidMath";
-import { kidMathLevelCount, questionForLevel } from "@/views/Player/mathGate";
+import {
+  kidMathLevelCount,
+  questionForLevel,
+  type KidMathGradePreset,
+} from "@/views/Player/mathGate";
+
+export type { KidMathGradePreset } from "@/views/Player/mathGate";
 
 type MathGateMessage =
   | {
@@ -30,9 +36,11 @@ interface MathGateEmulator {
   play?: () => void;
 }
 
-const QUESTION_INTERVAL_SECONDS = 300;
+const DEFAULT_INTERVAL_SECONDS = 300;
 
 export interface UseMathGateOptions {
+  intervalSeconds?: Ref<number>;
+  gradePreset?: Ref<KidMathGradePreset>;
   onCorrect?: () => void;
   onError?: (error: unknown) => void;
 }
@@ -94,6 +102,15 @@ export function useMathGate(options: UseMathGateOptions = {}) {
   let wrongCount = 0;
   let subscribedSocket: MathGateNetplay["socket"] | null = null;
 
+  function selectedInterval(): number {
+    const value = options.intervalSeconds?.value ?? DEFAULT_INTERVAL_SECONDS;
+    return Number.isFinite(value) && value > 0 ? Math.floor(value) : DEFAULT_INTERVAL_SECONDS;
+  }
+
+  function selectedGrade(): KidMathGradePreset {
+    return options.gradePreset?.value ?? "grade1";
+  }
+
   function isGuest(): boolean {
     const current = emulator();
     return !!current?.isNetplay && current.netplay?.owner === false;
@@ -133,7 +150,7 @@ export function useMathGate(options: UseMathGateOptions = {}) {
     clearIntervalTimer();
     if (isGuest()) return;
 
-    let remaining = QUESTION_INTERVAL_SECONDS;
+    let remaining = selectedInterval();
     interval = window.setInterval(() => {
       if (isGuest()) {
         clearIntervalTimer();
@@ -141,13 +158,13 @@ export function useMathGate(options: UseMathGateOptions = {}) {
       }
       if (open.value) return;
       remaining -= 1;
-      if (remaining <= 0) showQuestion();
+      if (remaining <= 0) void showQuestion();
     }, 1000);
   }
 
   async function makeQuestion(previous?: KidMathQuestion | null) {
     try {
-      return await questionForLevel(level.value, previous);
+      return await questionForLevel(level.value, previous, selectedGrade());
     } catch (error) {
       console.error("Generating the math gate question failed", error);
       options.onError?.(error);
@@ -179,7 +196,7 @@ export function useMathGate(options: UseMathGateOptions = {}) {
   }
 
   function completeQuestion() {
-    const count = Math.max(1, kidMathLevelCount());
+    const count = Math.max(1, kidMathLevelCount(selectedGrade()));
     level.value = level.value >= count ? 1 : level.value + 1;
     open.value = false;
     answerPending.value = false;

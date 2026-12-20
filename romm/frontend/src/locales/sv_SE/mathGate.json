@@ -4,5 +4,14 @@
   "listen": "Läs upp frågan",
   "progress": "Nivå {level} · Fråga {question}",
   "title": "Mattepaus",
-  "wrong": "Inte riktigt. En ny fråga är redo."
+  "wrong": "Inte riktigt. En ny fråga är redo.",
+  "gradeLabel": "Skolniv?",
+  "intervalLabel": "Fr?geintervall",
+  "intervalMinutes": "Var {minutes} min",
+  "grade": {
+    "preschool": "F?rskola",
+    "grade1": "Niv? 1",
+    "grade2": "Niv? 2",
+    "grade3": "Niv? 3"
+  }
 }

@@ -1,1 +1,0 @@
-var e=`Верно. Игра продолжается.`,t=`Ответьте правильно, чтобы продолжить игру.`,n=`Прочитать вопрос вслух`,r=`Уровень {level} · Вопрос {question}`,i=`Математическая пауза`,a=`Не совсем. Готов новый вопрос.`,o={correct:e,instruction:t,listen:n,progress:r,title:i,wrong:a};export{e as correct,o as default,t as instruction,n as listen,r as progress,i as title,a as wrong};

@@ -4,5 +4,14 @@
   "listen": "問題を読み上げる",
   "progress": "レベル {level}・問題 {question}",
   "title": "算数チャレンジ",
-  "wrong": "不正解です。新しい問題です。"
+  "wrong": "不正解です。新しい問題です。",
+  "gradeLabel": "?????",
+  "intervalLabel": "?????",
+  "intervalMinutes": "{minutes}???",
+  "grade": {
+    "preschool": "???",
+    "grade1": "??1?",
+    "grade2": "??2?",
+    "grade3": "??3?"
+  }
 }

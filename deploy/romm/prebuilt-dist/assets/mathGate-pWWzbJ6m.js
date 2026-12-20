@@ -1,1 +1,0 @@
-var e=`Richtig. Das Spiel geht weiter.`,t=`Beantworte die Frage richtig, um das Spiel fortzusetzen.`,n=`Frage vorlesen`,r=`Stufe {level} · Frage {question}`,i=`Mathepause`,a=`Nicht ganz. Eine neue Frage ist bereit.`,o={correct:e,instruction:t,listen:n,progress:r,title:i,wrong:a};export{e as correct,o as default,t as instruction,n as listen,r as progress,i as title,a as wrong};

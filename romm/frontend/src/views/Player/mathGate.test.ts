@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { KidMathApi, KidMathQuestion } from "@/types/kidMath";
-import { kidMathLevelCount, kidMathQuestionKey, questionForLevel } from "./mathGate";
+import { kidMathLevelCount, kidMathQuestionKey, lessonsForGrade, questionForLevel } from "./mathGate";
 
 function question(text: string, answer: number): KidMathQuestion {
   return {
@@ -59,5 +59,13 @@ describe("Kid Math question source", () => {
       {},
     );
     expect(kidMathQuestionKey(repeated)).not.toBe(kidMathQuestionKey(fresh));
+  });
+
+  it("selects lessons by grade preset", () => {
+    const lessons = Array.from({ length: 21 }, (_, i) => ({ activity: `a${i}` }));
+    expect(lessonsForGrade("preschool", lessons)).toHaveLength(6);
+    expect(lessonsForGrade("grade1", lessons)).toHaveLength(21);
+    expect(lessonsForGrade("grade2", lessons)).toHaveLength(8);
+    expect(lessonsForGrade("grade3", lessons)).toHaveLength(6);
   });
 });
