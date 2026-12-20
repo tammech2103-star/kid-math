@@ -11,21 +11,17 @@ const KID_MATH_SCRIPTS = [
 
 let loadPromise: Promise<void> | null = null;
 
-function loadScript(src: string): Promise<void> {
-  return new Promise((resolve, reject) => {
-    const existing = document.querySelector(`script[data-kid-math-src="${src}"]`);
-    if (existing) {
-      resolve();
-      return;
-    }
-    const script = document.createElement("script");
-    script.src = src;
-    script.async = false;
-    script.dataset.kidMathSrc = src;
-    script.onload = () => resolve();
-    script.onerror = () => reject(new Error(`Failed to load ${src}`));
-    document.head.append(script);
-  });
+async function loadScript(src: string): Promise<void> {
+  const existing = document.querySelector(`script[data-kid-math-src="${src}"]`);
+  if (existing) return;
+  const response = await fetch(src);
+  if (!response.ok) throw new Error(`Failed to load ${src}`);
+  const source = await response.text();
+  (0, eval)(source);
+  const marker = document.createElement("script");
+  marker.dataset.kidMathSrc = src;
+  marker.type = "application/json";
+  document.head.append(marker);
 }
 
 export async function ensureKidMathLoaded(): Promise<void> {
