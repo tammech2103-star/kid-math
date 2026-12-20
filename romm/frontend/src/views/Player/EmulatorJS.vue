@@ -149,7 +149,7 @@ const Player = defineAsyncComponent(
 const { t, locale } = useI18n();
 const snackbar = useSnackbar();
 const emitter = inject<Emitter<Events>>("emitter");
-const mathGateIntervalMinutes = useUserLocalStorage("kidmath.intervalMinutes", 5, {
+const mathGateIntervalMinutes = useUserLocalStorage("kidmath.intervalMinutes", 1, {
   writeDefaults: false,
 });
 const mathGateGradePreset = useUserLocalStorage<KidMathGradePreset>(

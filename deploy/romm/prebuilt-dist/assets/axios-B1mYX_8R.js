@@ -1,0 +1,1 @@
+import{o as e}from"./api-F3C8f_LC.js";var{Axios:t,AxiosError:n,CanceledError:r,isCancel:i,CancelToken:a,VERSION:o,all:s,Cancel:c,isAxiosError:l,spread:u,toFormData:d,AxiosHeaders:f,HttpStatusCode:p,formToJSON:m,getAdapter:h,mergeConfig:g,create:_}=e;export{l as t};

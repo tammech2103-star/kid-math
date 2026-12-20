@@ -1,0 +1,1 @@
+import{o as e}from"./api-F3C8f_LC.js";function t(t,n){if(e.isAxiosError(t)){let e=t.response?.data?.detail;return typeof e==`string`&&e?e:n??t.message}return n??(t instanceof Error?t.message:String(t))}export{t};

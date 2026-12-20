@@ -36,7 +36,7 @@ interface MathGateEmulator {
   play?: () => void;
 }
 
-const DEFAULT_INTERVAL_SECONDS = 300;
+const DEFAULT_INTERVAL_SECONDS = 60;
 
 export interface UseMathGateOptions {
   intervalSeconds?: Ref<number>;

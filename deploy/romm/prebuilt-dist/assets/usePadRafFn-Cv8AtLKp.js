@@ -1,0 +1,1 @@
+import{D as e,K as t,L as n}from"./injectionSymbols-CGHHjbrE-D2wEiAV_.js";import{n as r}from"./lib-ck53ii2z.js";var i=1e3;function a(a){let o=n(a,{immediate:r()}),s=t(()=>{r()&&c()},i,{immediate:!o.isActive.value});function c(){s.pause(),o.resume()}e(window,`gamepadconnected`,c),e(window,`gamepaddisconnected`,()=>{r()||(o.pause(),s.resume())})}export{a as t};

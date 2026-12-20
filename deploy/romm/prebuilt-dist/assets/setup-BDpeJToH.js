@@ -1,0 +1,1 @@
+import{t as e}from"./api-F3C8f_LC.js";var t={async getLibraryInfo(){return await e.get(`/setup/library`)},async createPlatforms(t){return await e.post(`/setup/platforms`,t)}};export{t};
